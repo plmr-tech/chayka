@@ -1,0 +1,11 @@
+{
+  "bundle": {
+    "resources": {
+      "../vendor/windows/lyrebird.exe": "lyrebird.exe",
+      "../vendor/lyrebird.txt": "licenses/lyrebird.txt",
+      "../LICENSE": "licenses/Chayka.txt",
+      "../ui/fonts/OFL-Manrope.txt": "licenses/OFL-Manrope.txt",
+      "../ui/fonts/OFL-Cormorant.txt": "licenses/OFL-Cormorant.txt"
+    }
+  }
+}

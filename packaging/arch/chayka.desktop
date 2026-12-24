@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Chayka
+Comment=Serverless messenger over Tor
+Exec=chayka
+Icon=chayka
+Terminal=false
+Categories=Network;InstantMessaging;
+StartupWMClass=chayka

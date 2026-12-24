@@ -1,0 +1,55 @@
+# Maintainer: PLMR <hello@plmr.tech>
+# Build from the repository: packaging/arch/build.sh
+pkgname=chayka
+pkgver=0.1.0
+pkgrel=1
+_tor=16.0.4
+pkgdesc='Serverless messenger over Tor'
+arch=('x86_64')
+url='https://github.com/plmr-tech/chayka'
+license=('MIT')
+depends=('libgcc' 'glibc' 'gtk3' 'hicolor-icon-theme' 'webkit2gtk-4.1' 'cairo' 'gdk-pixbuf2' 'glib2' 'libsoup3' 'dbus' 'xz')
+optdepends=('libayatana-appindicator: tray icon' 'xdg-desktop-portal: file dialogs' 'noto-fonts-emoji: reactions')
+makedepends=('cargo')
+options=('!debug' '!lto')
+source=("chayka-$pkgver.tar.gz"
+        "https://dist.torproject.org/torbrowser/$_tor/tor-expert-bundle-linux-x86_64-$_tor.tar.gz")
+noextract=("tor-expert-bundle-linux-x86_64-$_tor.tar.gz")
+sha256sums=('SKIP'
+            'a5ac5838df392c793e98170ff86b4de01d85e9ac11a6471e5c8b6b60c83fc6c7')
+
+prepare() {
+  mkdir -p tor
+  bsdtar -xf "tor-expert-bundle-linux-x86_64-$_tor.tar.gz" -C tor
+  cd "chayka-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "chayka-$pkgver"
+  # cc-rs sets the level itself; the entropy source in aws-lc must stay at -O0
+  export CFLAGS="${CFLAGS/-O2/}" CXXFLAGS="${CXXFLAGS/-O2/}"
+  export CARGO_TARGET_DIR="${CHAYKA_TARGET:-target}"
+  cargo build --frozen --release -p chayka
+}
+
+check() {
+  cd "chayka-$pkgver"
+  export CFLAGS="${CFLAGS/-O2/}" CXXFLAGS="${CXXFLAGS/-O2/}"
+  export CARGO_TARGET_DIR="${CHAYKA_TARGET:-target}"
+  cargo test --frozen --release -p chayka-core
+}
+
+package() {
+  cd "chayka-$pkgver"
+  install -Dm755 "${CHAYKA_TARGET:-target}/release/chayka" "$pkgdir/usr/bin/chayka"
+  install -Dm755 "$srcdir/tor/tor/pluggable_transports/lyrebird" "$pkgdir/usr/lib/chayka/lyrebird"
+  install -Dm644 packaging/arch/chayka.desktop "$pkgdir/usr/share/applications/chayka.desktop"
+  install -Dm644 app/icons/32x32.png "$pkgdir/usr/share/icons/hicolor/32x32/apps/chayka.png"
+  install -Dm644 app/icons/128x128.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/chayka.png"
+  install -Dm644 app/icons/128x128@2x.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/chayka.png"
+  install -Dm644 app/icons/icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/chayka.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/chayka/LICENSE"
+  install -Dm644 "$srcdir/tor/docs/lyrebird.txt" "$pkgdir/usr/share/licenses/chayka/lyrebird.txt"
+  install -Dm644 -t "$pkgdir/usr/share/licenses/chayka" ui/fonts/OFL-*.txt
+}
